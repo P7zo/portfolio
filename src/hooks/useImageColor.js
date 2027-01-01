@@ -24,25 +24,29 @@ export function useImageColor(src) {
         ctx.drawImage(img, 0, 0, size, size)
         const { data } = ctx.getImageData(0, 0, size, size)
 
-        // Weight each pixel by its colorfulness so the image's real hue
-        // surfaces instead of averaging out to a muddy gray.
-        let r = 0, g = 0, b = 0, wSum = 0
+        // Group similar hues so complementary highlights don't cancel out.
+        const hues = Array.from({ length: 12 }, () => ({ r: 0, g: 0, b: 0, weight: 0 }))
         for (let i = 0; i < data.length; i += 4) {
           if (data[i + 3] < 125) continue
           const pr = data[i], pg = data[i + 1], pb = data[i + 2]
           const max = Math.max(pr, pg, pb)
           const min = Math.min(pr, pg, pb)
-          const sat = max === 0 ? 0 : (max - min) / max
-          const w = 0.15 + sat * sat * 3 // colorful pixels dominate
-          r += pr * w
-          g += pg * w
-          b += pb * w
-          wSum += w
+          const chroma = max - min
+          if (chroma < 18) continue
+          const hue = max === pr ? (pg - pb) / chroma
+            : max === pg ? 2 + (pb - pr) / chroma : 4 + (pr - pg) / chroma
+          const bucket = hues[Math.round((hue + 6) * 2) % 12]
+          const weight = chroma ** 2
+          bucket.r += pr * weight
+          bucket.g += pg * weight
+          bucket.b += pb * weight
+          bucket.weight += weight
         }
-        if (!wSum) return
-        r = Math.round(r / wSum)
-        g = Math.round(g / wSum)
-        b = Math.round(b / wSum)
+        const best = hues.reduce((a, b) => a.weight > b.weight ? a : b)
+        if (!best.weight) return setColor(null)
+        let r = best.r / best.weight
+        let g = best.g / best.weight
+        let b = best.b / best.weight
 
         // Mute lightly so it stays elegant but is clearly visible.
         const lum = 0.299 * r + 0.587 * g + 0.114 * b

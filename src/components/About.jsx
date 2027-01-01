@@ -1,38 +1,41 @@
+import { useEffect, useRef } from 'react'
 import { useLang } from '../context/LanguageContext.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 import Reveal from './Reveal.jsx'
-
-function CapIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-      <path d="M12 4 2 9l10 5 10-5-10-5Z" />
-      <path d="M6 11.5V16c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-4.5" />
-    </svg>
-  )
-}
 
 export default function About() {
   const { t } = useLang()
-  const { about } = t
+  const { data } = useContent()
+  const { about, skills, experience } = t
+  const skillPanel = useRef(null)
+
+  useEffect(() => {
+    function openSkills() {
+      if (location.hash === '#skills') skillPanel.current.open = true
+    }
+    openSkills()
+    window.addEventListener('hashchange', openSkills)
+    return () => window.removeEventListener('hashchange', openSkills)
+  }, [])
 
   return (
     <section id="about" className="section about">
-      <div className="container">
-        <Reveal className="section__head">
-          <span className="kicker">{about.kicker}</span>
+      <div className="container about__grid">
+        <Reveal className="about__portrait">
+          <img loading="lazy" src={data.heroImage} alt="" />
+        </Reveal>
+        <Reveal className="about__story">
           <h2 className="section__title">{about.title}</h2>
-        </Reveal>
-
-        <Reveal as="p" className="about__body" delay={100}>
-          {about.body}
-        </Reveal>
-
-        <Reveal className="edu-card" delay={180}>
-          <span className="edu-card__icon"><CapIcon /></span>
-          <div>
-            <span className="edu-card__label">{about.educationLabel}</span>
-            <p className="edu-card__degree">{about.education}</p>
-            <p className="edu-card__uni">{about.university}</p>
-          </div>
+          <p className="about__body">{about.body}</p>
+          <p className="about__job">{experience.currentRole} · {experience.currentCompany}</p>
+          <details>
+            <summary>{about.educationLabel}</summary>
+            <p>{about.education}<br />{about.university}</p>
+          </details>
+          <details id="skills" ref={skillPanel}>
+            <summary>{skills.title}</summary>
+            <ul>{skills.items.map(item => <li key={item}>{item}</li>)}</ul>
+          </details>
         </Reveal>
       </div>
     </section>

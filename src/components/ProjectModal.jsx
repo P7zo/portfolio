@@ -45,9 +45,9 @@ export default function ProjectModal({ project, onClose }) {
         </button>
 
         <header className="modal__head">
-          <span className="modal__logo">
+          {project.logo && <span className="modal__logo">
             <img src={project.logo} alt="" />
-          </span>
+          </span>}
           <div>
             <h3 className="modal__client">{pt.client}</h3>
             <p className="modal__role">
@@ -56,6 +56,20 @@ export default function ProjectModal({ project, onClose }) {
           </div>
         </header>
 
+        {project.images.length > 0 && (
+        <section className="modal__section">
+          <h4 className="modal__subtitle">{t.experience.galleryLabel}</h4>
+          <div className="modal__gallery">
+            {project.images.map((src, i) => (
+              <a className="modal__shot" href={src} target="_blank" rel="noreferrer" key={src}>
+                <img src={src} alt={`${pt.client} — ${i + 1}`} loading="lazy" />
+              </a>
+            ))}
+          </div>
+        </section>
+        )}
+        <p className="modal__summary">{pt.summary}</p>
+        {pt.whatWeDid.length > 0 && (
         <section className="modal__section">
           <h4 className="modal__subtitle">{t.experience.whatWeDidLabel}</h4>
           <ul className="modal__list">
@@ -67,17 +81,7 @@ export default function ProjectModal({ project, onClose }) {
             ))}
           </ul>
         </section>
-
-        <section className="modal__section">
-          <h4 className="modal__subtitle">{t.experience.galleryLabel}</h4>
-          <div className="modal__gallery">
-            {project.images.map((src, i) => (
-              <a className="modal__shot" href={src} target="_blank" rel="noreferrer" key={src}>
-                <img src={src} alt={`${pt.client} — ${i + 1}`} loading="lazy" />
-              </a>
-            ))}
-          </div>
-        </section>
+        )}
       </div>
     </div>
   )
