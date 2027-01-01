@@ -1,37 +1,22 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { defaultData } from '../data/content.js'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { siteDefaults } from '../data/site.js'
 
 const ContentContext = createContext(null)
+const snapshot = document.getElementById('portfolio-data')
+const fallback = {
+  site: siteDefaults, heroImage: '/images/hero/awadh.png',
+  contactInfo: { phone: '+966583051517', email: 'Awadfalmutiri@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/awadh-almutairi-86b0933ab' }
+}
 
-// Provides site content. Starts with the bundled defaults so the page renders
-// instantly, then swaps in the live data from the API once it loads.
 export function ContentProvider({ children }) {
-  const [data, setData] = useState(defaultData)
-
-  const reload = useCallback(async () => {
-    try {
-      const res = await fetch('/api/content')
-      if (!res.ok) return
-      const json = await res.json()
-      if (json && json.content && Array.isArray(json.projects)) setData(json)
-    } catch {
-      /* offline / API not ready — keep defaults */
-    }
-  }, [])
-
+  const [data, setData] = useState(() => snapshot ? JSON.parse(snapshot.textContent) : fallback)
   useEffect(() => {
-    reload()
-  }, [reload])
-
-  return (
-    <ContentContext.Provider value={{ data, reload }}>
-      {children}
-    </ContentContext.Provider>
-  )
+    if (!snapshot) fetch('/api/content').then(r => r.json()).then(d => {
+      if (d.site) setData(d)
+    }).catch(() => {})
+  }, [])
+  return <ContentContext.Provider value={{ data }}>{children}</ContentContext.Provider>
 }
 
-export function useContent() {
-  const ctx = useContext(ContentContext)
-  if (!ctx) throw new Error('useContent must be used within a ContentProvider')
-  return ctx
-}
+export const useContent = () => useContext(ContentContext)

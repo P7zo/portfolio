@@ -1,4 +1,4 @@
-// Bilingual content for Awadh Fahad Almutairi's portfolio.
+// Bilingual content for Awadh Almutairi's portfolio.
 
 export const SITE_URL = 'https://awadhalmutairi.info'
 
@@ -11,8 +11,8 @@ export const content = {
     backToTop: 'العودة للأعلى',
     hero: {
       greeting: 'مرحباً، أنا',
-      name: 'عوض فهد المطيري',
-      title: 'مدير مشاريع إعلامية ومنتج مرئي',
+      name: 'عوض المطيري',
+      title: 'مدير مشاريع إعلامية وإنتاج مرئي',
       location: 'الرياض، المملكة العربية السعودية',
       bio: 'أعمل في إدارة المشاريع الإعلامية والإنتاج المرئي وإدارة الفعاليات، وأحوّل الأفكار إلى مخرجات إعلامية احترافية.',
       ctaProjects: 'استعرض الأعمال',
@@ -28,7 +28,7 @@ export const content = {
     },
     experience: {
       kicker: 'الخبرة',
-      title: 'الخبرة والأعمال',
+      title: 'أعمال مختارة',
       currentRole: 'مدير مشاريع',
       currentCompany: 'شركة ديتيلز للإنتاج الإعلامي',
       intro: 'خبرة عملية في إدارة المشاريع الإعلامية والإنتاج المرئي وإدارة الفعاليات، من خلال العمل مع جهات حكومية ومؤسسات بارزة على تخطيط وتنفيذ تغطيات وفعاليات احترافية. فيما يلي أبرز الأعمال:',
@@ -52,7 +52,7 @@ export const content = {
     },
     contact: {
       kicker: 'تواصل',
-      title: 'لنعمل معاً',
+      title: 'تواصل معنا',
       body: 'سعيد بالتواصل لأي فرصة أو مشروع إعلامي.',
       emailLabel: 'البريد الإلكتروني',
       phoneLabel: 'الهاتف',
@@ -69,8 +69,8 @@ export const content = {
     backToTop: 'Back to top',
     hero: {
       greeting: "Hi, I'm",
-      name: 'Awadh Fahad Almutairi',
-      title: 'Media Project Manager & Visual Producer',
+      name: 'Awadh Almutairi',
+      title: 'Media & Visual Production Project Manager',
       location: 'Riyadh, Saudi Arabia',
       bio: 'I work in media project management, visual production, and event management — turning ideas into professional media outputs.',
       ctaProjects: 'View Work',
@@ -86,7 +86,7 @@ export const content = {
     },
     experience: {
       kicker: 'Experience',
-      title: 'Experience & Work',
+      title: 'Selected Work',
       currentRole: 'Project Manager',
       currentCompany: 'Details Media Production',
       intro: 'Hands-on experience in media project management, visual production, and event management — working with government bodies and leading institutions to plan and deliver professional coverage and events. Selected work below:',
@@ -110,7 +110,7 @@ export const content = {
     },
     contact: {
       kicker: 'Contact',
-      title: "Let's Work Together",
+      title: "Contact Us",
       body: 'Open to connecting for any media opportunity or project.',
       emailLabel: 'Email',
       phoneLabel: 'Phone',
@@ -237,3 +237,17 @@ export const heroImage = '/images/hero/awadh.png'
 // Bundled defaults — used to seed the server on first run and as a fallback
 // for the public site when the API is unavailable.
 export const defaultData = { content, projects, contactInfo, heroImage, theme }
+
+// Apply revised copy only to unchanged defaults in previously saved portfolios.
+export function updateDefaultCopy(data) {
+  const { ar, en } = data.content
+  if (ar.hero.name === 'عوض فهد المطيري') ar.hero.name = content.ar.hero.name
+  if (en.hero.name === 'Awadh Fahad Almutairi') en.hero.name = content.en.hero.name
+  if (ar.hero.title === 'مدير مشاريع إعلامية ومنتج مرئي') ar.hero.title = content.ar.hero.title
+  if (en.hero.title === 'Media Project Manager & Visual Producer') en.hero.title = content.en.hero.title
+  if (ar.experience.title === 'الخبرة والأعمال') ar.experience.title = content.ar.experience.title
+  if (en.experience.title === 'Experience & Work') en.experience.title = content.en.experience.title
+  if (ar.contact.title === 'لنعمل معاً') ar.contact.title = content.ar.contact.title
+  if (en.contact.title === "Let's Work Together") en.contact.title = content.en.contact.title
+  return data
+}
